@@ -13,9 +13,10 @@ function shotMessage(outcome: ShotOutcome | null, names: Names, t: Translate) {
   return outcome.respotEight ? t('game.eightRespotted') : null;
 }
 
-function turnMessage(state: MatchState, names: Names, t: Translate) {
+function turnMessage(state: MatchState, names: Names, t: Translate, hints: boolean) {
   if (state.winner !== null) return t('game.winner', { name: names[state.winner] });
   const name = names[state.turn];
+  if (!hints) return t(state.isBreak ? 'game.break' : 'game.turn', { name });
   if (state.ballInHand === 'kitchen') {
     return `${t(state.isBreak ? 'game.break' : 'game.turn', { name })} · ${t('game.placeKitchen')}`;
   }
@@ -28,8 +29,9 @@ export function matchStatus(
   outcome: ShotOutcome | null,
   names: Names,
   t: Translate,
+  hints = true,
 ) {
-  return [shotMessage(outcome, names, t), turnMessage(state, names, t)]
+  return [shotMessage(outcome, names, t), turnMessage(state, names, t, hints)]
     .filter((message) => message !== null)
     .join(' · ');
 }

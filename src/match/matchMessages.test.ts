@@ -7,9 +7,12 @@ const t = (key: Parameters<typeof translate>[1], params?: Parameters<typeof tran
   translate('en', key, params);
 const names: [string, string] = ['Ada', 'Bora'];
 
-it('asks the breaker to place the cue ball behind the head string', () => {
+it('asks the breaker to place the cue ball behind the head string, unless the computer breaks', () => {
   expect(matchStatus(createMatch(0), null, names, t)).toBe(
     `${t('game.break', { name: 'Ada' })} · ${t('game.placeKitchen')}`,
+  );
+  expect(matchStatus(createMatch(1), null, names, t, false)).toBe(
+    t('game.break', { name: 'Bora' }),
   );
 });
 

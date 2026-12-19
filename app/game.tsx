@@ -337,7 +337,7 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
           color={outcome?.foul ? theme.warning : theme.muted}
           style={styles.status}
         >
-          {matchStatus(state, outcome, names, t)}
+          {matchStatus(state, outcome, names, t, !isCpuTurn)}
         </AppText>
       </View>
 
