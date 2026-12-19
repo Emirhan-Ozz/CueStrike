@@ -109,7 +109,7 @@ npx expo start --localhost
 
 | Komut               | Ne yapar                                                                                                                 |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `npm test`          | 102 birim testini çalıştırır                                                                                             |
+| `npm test`          | 120 birim testini çalıştırır                                                                                             |
 | `npm run typecheck` | TypeScript tip kontrolü                                                                                                  |
 | `npm run lint`      | ESLint                                                                                                                   |
 | `npm run format`    | Prettier ile biçimlendirme                                                                                               |
