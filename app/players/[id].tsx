@@ -27,7 +27,7 @@ export default function EditPlayerScreen() {
     setIsConfirmingDelete(false);
     await players.remove(playerId);
     if (playerId === accountId) await logOut();
-    router.back();
+    router.dismiss(2);
   };
 
   return (
