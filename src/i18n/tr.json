@@ -121,6 +121,8 @@
   "pause.title": "Duraklatıldı",
   "pause.resume": "Devam et",
   "pause.restart": "Maçı yeniden başlat",
+  "pause.confirmRestart": "Maç yeniden başlatılsın mı?",
+  "pause.confirmExit": "Ana menüye dönülsün mü?",
   "pause.notSaved": "Yeniden başlatır ya da çıkarsan bu maç kaydedilmez.",
   "pause.settings": "Hızlı ayarlar",
   "menu.howToPlay": "Nasıl oynanır",

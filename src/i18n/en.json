@@ -121,6 +121,8 @@
   "pause.title": "Paused",
   "pause.resume": "Resume",
   "pause.restart": "Restart match",
+  "pause.confirmRestart": "Restart the match?",
+  "pause.confirmExit": "Leave for the main menu?",
   "pause.notSaved": "Restarting or leaving will not save this match.",
   "pause.settings": "Quick settings",
   "menu.howToPlay": "How to play",

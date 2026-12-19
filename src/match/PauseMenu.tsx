@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
@@ -7,6 +8,8 @@ import { useTranslation } from '@/i18n/useTranslation';
 import { SettingSwitch } from '@/settings/SettingSwitch';
 import { TableThemePicker } from '@/settings/TableThemePicker';
 import { useTheme } from '@/theme/useTheme';
+
+type LeaveAction = 'restart' | 'exit';
 
 type PauseMenuProps = {
   visible: boolean;
@@ -27,6 +30,18 @@ export function PauseMenu({
 }: PauseMenuProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const [pending, setPending] = useState<LeaveAction | null>(null);
+
+  const leave = (action: LeaveAction) => {
+    setPending(null);
+    if (action === 'restart') onRestart();
+    else onExit();
+  };
+
+  const ask = (action: LeaveAction) => {
+    if (hasProgress) setPending(action);
+    else leave(action);
+  };
 
   return (
     <Modal
@@ -36,28 +51,56 @@ export function PauseMenu({
       supportedOrientations={['landscape']}
       statusBarTranslucent
       navigationBarTranslucent
-      onRequestClose={onResume}
+      onRequestClose={pending ? () => setPending(null) : onResume}
     >
       <View style={styles.backdrop}>
         <Card style={[styles.menu, { boxShadow: `0 0 24px ${theme.glow}` }]}>
-          <View style={styles.column}>
-            <AppText variant="title" accessibilityRole="header" style={styles.title}>
-              {t('pause.title')}
-            </AppText>
-            <Button label={t('pause.resume')} icon="play" onPress={onResume} />
-            <Button
-              label={t('pause.restart')}
-              icon="restart"
-              variant="secondary"
-              onPress={onRestart}
-            />
-            <Button label={t('game.menu')} icon="home" variant="danger" onPress={onExit} />
-            {hasProgress && (
+          {pending ? (
+            <View style={styles.column}>
+              <AppText variant="title" accessibilityRole="header" style={styles.title}>
+                {t(pending === 'restart' ? 'pause.confirmRestart' : 'pause.confirmExit')}
+              </AppText>
               <AppText variant="caption" color={theme.warning}>
                 {t('pause.notSaved')}
               </AppText>
-            )}
-          </View>
+              <Button
+                label={t(pending === 'restart' ? 'pause.restart' : 'game.menu')}
+                icon={pending === 'restart' ? 'restart' : 'home'}
+                variant="danger"
+                onPress={() => leave(pending)}
+              />
+              <Button
+                label={t('common.cancel')}
+                icon="arrow-left"
+                variant="secondary"
+                onPress={() => setPending(null)}
+              />
+            </View>
+          ) : (
+            <View style={styles.column}>
+              <AppText variant="title" accessibilityRole="header" style={styles.title}>
+                {t('pause.title')}
+              </AppText>
+              <Button label={t('pause.resume')} icon="play" onPress={onResume} />
+              <Button
+                label={t('pause.restart')}
+                icon="restart"
+                variant="secondary"
+                onPress={() => ask('restart')}
+              />
+              <Button
+                label={t('game.menu')}
+                icon="home"
+                variant="danger"
+                onPress={() => ask('exit')}
+              />
+              {hasProgress && (
+                <AppText variant="caption" color={theme.warning}>
+                  {t('pause.notSaved')}
+                </AppText>
+              )}
+            </View>
+          )}
           <View style={[styles.column, styles.settings]}>
             <AppText variant="heading">{t('pause.settings')}</AppText>
             <SettingSwitch setting="sound" label={t('settings.sound')} />
