@@ -338,10 +338,10 @@ Oyun ekranı. Önemli parçaları:
 ### Diğer dosyalar
 
 - **`MatchOverDialog.tsx`:** kazanan, kazanma nedeni, istatistik tablosu ve açılan başarımlar; rövanş ve çıkış düğmeleri.
-- **`PauseMenu.tsx`:** devam et, yeniden başlat, ana menü, hızlı ayarlar, tema seçimi ve "Nasıl oynanır". Tema seçimi `settings/TableThemePicker.tsx`: her tema küçük bir masa olarak (çuha rengi, bant rengi, bir cep) çiziliyor; dokununca `updateSetting('theme', ...)` ile tema hemen değişiyor, masa ve paneller maç sürerken yeni renklere geçiyor.
+- **`PauseMenu.tsx`:** devam et, yeniden başlat, ana menü, hızlı ayarlar, tema seçimi ve "Nasıl oynanır". Maçta en az bir vuruş yapıldıysa "Yeniden başlat" ve "Ana menü" önce onay istiyor; onay aynı kartın içinde soruluyor, iç içe ikinci bir pencere açılmıyor. Tema seçimi `settings/TableThemePicker.tsx`: her tema küçük bir masa olarak (çuha rengi, bant rengi, bir cep) çiziliyor; dokununca `updateSetting('theme', ...)` ile tema hemen değişiyor, masa ve paneller maç sürerken yeni renklere geçiyor.
 - **`PlayerPanel.tsx`:** sıranın kimde olduğu, oyuncunun grubu ve grubunda kalan toplar. Masaya yer kalsın diye küçük tutuldu; `memo` ile sarıldığı için sadece sıra ya da toplar değişince yeniden çiziliyor.
 - **`MatchStatsTable.tsx`, `ShotTimeline.tsx`, `MatchSummaryRow.tsx`:** maç sonu ve maç geçmişi ekranlarında ortak kullanılan bileşenler.
-- **`matchMessages.ts`:** vuruş sonucuna göre ekranın altında çıkan mesaj ("Faul: beyaz top cebe girdi" gibi).
+- **`matchMessages.ts`:** vuruş sonucuna göre ekranın altında çıkan mesaj ("Faul: beyaz top cebe girdi" gibi). Sıra bilgisayardayken "beyaz topu sürükle" ipuçları gösterilmiyor, çünkü topu bilgisayar yerleştiriyor.
 
 ## 8. Veritabanı: `src/db`
 
@@ -482,7 +482,7 @@ expo-router dosya tabanlı çalışıyor: `app/` içindeki her dosya bir ekran, 
 | `cpu.tsx`                                                  | Bilgisayara karşı: giriş yapılmamışsa hesap ekranına yönlendiren boş durum; yapılmışsa 1–10 seviye seçici ve seviyenin kısa açıklaması                     |
 | `match/new.tsx`                                            | İki oyuncu seçip maçı başlatma                                                                                                                             |
 | `game.tsx`                                                 | Oyun                                                                                                                                                       |
-| `players/index.tsx`, `players/new.tsx`, `players/[id].tsx` | Oyuncu listesi, ekleme, düzenleme                                                                                                                          |
+| `players/index.tsx`, `players/new.tsx`, `players/[id].tsx` | Oyuncu listesi, ekleme, düzenleme; silinince düzenleme ve profil ekranı birlikte kapanıyor                                                                 |
 | `profile/[id].tsx`                                         | Oyuncu profili: istatistikler, seriler, başarımlar, son maçlar                                                                                             |
 | `history/index.tsx`, `history/[id].tsx`                    | Maç geçmişi ve maç detayı                                                                                                                                  |
 | `leaderboard.tsx`                                          | Liderlik tablosu: "İki kişilik" ve "Bilgisayara karşı" sekmeleri; ikincisinde her seviye için ayrı tablo                                                   |
