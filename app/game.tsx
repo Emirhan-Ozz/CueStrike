@@ -12,7 +12,8 @@ import { Icon } from '@/components/Icon';
 import { useRepositories } from '@/db/DatabaseProvider';
 import type { MatchAchievement } from '@/db/repositories/achievementRepository';
 import type { FinishedMatch } from '@/db/repositories/matchRepository';
-import { dragTurn, tapTarget } from '@/game/aimGesture';
+import { tapTarget, turnAround } from '@/game/aimGesture';
+import { findTouch } from '@/game/touch';
 import { FineAim } from '@/game/FineAim';
 import { PowerBar } from '@/game/PowerBar';
 import { SpinPicker } from '@/game/SpinPicker';
@@ -28,7 +29,17 @@ import { useMatch } from '@/match/useMatch';
 import { CUE_BALL } from '@/physics/ball';
 import { BALL_RADIUS } from '@/physics/constants';
 import type { Strike, TipOffset } from '@/physics/strike';
-import { distance, length, normalize, rotate, subtract, vec, type Vec2 } from '@/physics/vector';
+import {
+  add,
+  distance,
+  length,
+  normalize,
+  rotate,
+  scale,
+  subtract,
+  vec,
+  type Vec2,
+} from '@/physics/vector';
 import { MAX_PULL_BACK, TIP_GAP } from '@/render/CueStick';
 import { PoolTable } from '@/render/PoolTable';
 import { createTableLayout } from '@/render/tableLayout';
@@ -41,7 +52,8 @@ const NO_SPIN: TipOffset = { side: 0, vertical: 0 };
 const GRAB_DISTANCE_PX = 36;
 const TAP_SLOP_PX = 8;
 const TAP_REACH_PX = 24;
-const MIN_TURN_RADIUS_PX = 120;
+const DEAD_ZONE_PX = 24;
+const TAP_MS = 250;
 const STRIKE_MS = 120;
 const STRIKE_CONTACT = -TIP_GAP / MAX_PULL_BACK;
 const CPU_THINK_MS = 700;
@@ -70,6 +82,16 @@ function PauseButton({ onPress }: { onPress: () => void }) {
   );
 }
 
+type TableTouch = {
+  finger: number;
+  mode: 'aim' | 'place';
+  origin: Vec2;
+  start: Vec2;
+  startedAt: number;
+  moved: boolean;
+  grip: { finger: Vec2; aim: Vec2 } | null;
+};
+
 function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number | null }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -88,12 +110,7 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
   const [leaving, setLeaving] = useState(false);
   const [paused, setPaused] = useState(false);
   const isFocused = useIsFocused();
-  const touch = useRef({
-    mode: 'aim' as 'aim' | 'place',
-    last: vec(0, 0),
-    start: vec(0, 0),
-    moved: false,
-  });
+  const touch = useRef<TableTouch | null>(null);
   const matchNumber = useRef(0);
 
   const saveMatch = useCallback(
@@ -218,9 +235,6 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
     if (leaving) router.dismissTo('/');
   }, [leaving]);
 
-  const touchPoint = (event: GestureResponderEvent) =>
-    layout.toTable(vec(event.nativeEvent.locationX, event.nativeEvent.locationY));
-
   const turnAim = useCallback((angle: number) => aim.set(rotate(aim.get(), angle)), [aim]);
 
   const aimAt = (point: Vec2) => {
@@ -235,42 +249,57 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
     if (canPlaceBall(balls, CUE_BALL, spot, state.ballInHand)) placeBall(CUE_BALL, spot);
   };
 
-  const pagePoint = (event: GestureResponderEvent) =>
-    vec(event.nativeEvent.pageX, event.nativeEvent.pageY);
-
-  const startTouch = (event: GestureResponderEvent) => {
-    const point = touchPoint(event);
+  const startTouch = ({ nativeEvent }: GestureResponderEvent) => {
+    const start = vec(nativeEvent.locationX, nativeEvent.locationY);
+    const point = layout.toTable(start);
     const grabDistance = Math.max(BALL_RADIUS * 2, GRAB_DISTANCE_PX / layout.scale);
     const grabsCueBall =
       state.ballInHand !== null && cueBall && distance(point, cueBall.position) < grabDistance;
     touch.current = {
+      finger: nativeEvent.identifier,
       mode: grabsCueBall ? 'place' : 'aim',
-      last: point,
-      start: pagePoint(event),
+      origin: subtract(vec(nativeEvent.pageX, nativeEvent.pageY), start),
+      start,
+      startedAt: nativeEvent.timestamp,
       moved: false,
+      grip: null,
     };
   };
 
   const moveTouch = (event: GestureResponderEvent) => {
-    const point = touchPoint(event);
     const current = touch.current;
+    const finger = current && findTouch(event, current.finger);
+    if (!current || !finger) return;
+    const spot = subtract(vec(finger.pageX, finger.pageY), current.origin);
+    const point = layout.toTable(spot);
     if (current.mode === 'place') {
       moveCueBall(point);
       return;
     }
-    if (!current.moved && distance(pagePoint(event), current.start) < TAP_SLOP_PX) return;
-    current.moved = true;
-    if (cueBall) {
-      const minRadius = MIN_TURN_RADIUS_PX / layout.scale;
-      aim.set(rotate(aim.get(), dragTurn(cueBall.position, current.last, point, minRadius)));
+    const travel = subtract(spot, current.start);
+    if (!current.moved && length(travel) < TAP_SLOP_PX) return;
+    if (!cueBall) return;
+    const isClear = (place: Vec2) =>
+      distance(place, cueBall.position) >= DEAD_ZONE_PX / layout.scale;
+    if (!current.moved) {
+      current.moved = true;
+      const slop = scale(normalize(travel), TAP_SLOP_PX);
+      const gripPoint = layout.toTable(add(current.start, slop));
+      if (isClear(gripPoint)) current.grip = { finger: gripPoint, aim: aim.get() };
     }
-    current.last = point;
+    if (!isClear(point)) return;
+    current.grip ??= { finger: point, aim: aim.get() };
+    const { finger: gripped, aim: startAim } = current.grip;
+    aim.set(rotate(startAim, turnAround(cueBall.position, gripped, point)));
   };
 
-  const endTouch = (event: GestureResponderEvent) => {
-    if (touch.current.mode !== 'aim' || touch.current.moved) return;
+  const endTouch = ({ nativeEvent }: GestureResponderEvent) => {
+    const current = touch.current;
+    touch.current = null;
+    if (!current || current.mode !== 'aim' || current.moved) return;
+    if (nativeEvent.timestamp - current.startedAt > TAP_MS) return;
     const reach = Math.max(BALL_RADIUS * 1.5, TAP_REACH_PX / layout.scale);
-    const target = tapTarget(balls, touchPoint(event), reach);
+    const target = tapTarget(balls, layout.toTable(current.start), reach);
     if (target) aimAt(target);
   };
 
@@ -312,6 +341,7 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
             <View
               accessibilityHint={t('game.aimHint')}
               onStartShouldSetResponder={() => canAim}
+              onResponderTerminationRequest={() => false}
               onResponderGrant={startTouch}
               onResponderMove={moveTouch}
               onResponderRelease={endTouch}

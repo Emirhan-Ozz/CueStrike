@@ -1,12 +1,18 @@
 import { CUE_BALL, type Ball } from '@/physics/ball';
-import { distance, length, subtract, type Vec2 } from '@/physics/vector';
+import { distance, subtract, type Vec2 } from '@/physics/vector';
 
-export function dragTurn(cueBall: Vec2, from: Vec2, to: Vec2, minRadius: number) {
-  const arm = subtract(from, cueBall);
-  const move = subtract(to, from);
-  const armLength = Math.max(length(arm), 1e-9);
-  const radius = Math.max(armLength, minRadius);
-  return (arm.x * move.y - arm.y * move.x) / (armLength * radius);
+const MIN_PULL_PX = 120;
+const SCREEN_EDGE_PX = 12;
+
+export function turnAround(center: Vec2, from: Vec2, to: Vec2) {
+  const start = subtract(from, center);
+  const end = subtract(to, center);
+  return Math.atan2(start.x * end.y - start.y * end.x, start.x * end.x + start.y * end.y);
+}
+
+export function pullLength(startY: number, trackBottom: number, screenBottom: number) {
+  const roomInTrack = Math.max(trackBottom - startY, MIN_PULL_PX);
+  return Math.max(1, Math.min(roomInTrack, screenBottom - SCREEN_EDGE_PX - startY));
 }
 
 export function tapTarget(balls: Ball[], point: Vec2, reach: number): Vec2 | null {
