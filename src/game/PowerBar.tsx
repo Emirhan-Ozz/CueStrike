@@ -1,9 +1,18 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
+import {
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type GestureResponderEvent,
+  type LayoutChangeEvent,
+} from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { useTranslation } from '@/i18n/useTranslation';
 import { useTheme } from '@/theme/useTheme';
+
+import { pullLength } from './aimGesture';
+import { findTouch } from './touch';
 
 type PowerBarProps = {
   power: number;
@@ -19,10 +28,25 @@ export function PowerBar({ power, disabled, onChange, onRelease }: PowerBarProps
   const theme = useTheme();
   const { t } = useTranslation();
   const [trackHeight, setTrackHeight] = useState(1);
-  const startY = useRef(0);
+  const { height: screenHeight } = useWindowDimensions();
+  const pull = useRef({ finger: 0, startY: 0, length: 1 });
 
-  const powerAt = (event: GestureResponderEvent) =>
-    Math.min(1, Math.max(0, (event.nativeEvent.pageY - startY.current) / trackHeight));
+  const startPull = ({ nativeEvent }: GestureResponderEvent) => {
+    const { identifier, pageY, locationY } = nativeEvent;
+    const trackBottom = pageY - locationY + trackHeight;
+    pull.current = {
+      finger: identifier,
+      startY: pageY,
+      length: pullLength(pageY, trackBottom, screenHeight),
+    };
+    onChange(0);
+  };
+
+  const movePull = (event: GestureResponderEvent) => {
+    const { finger, startY, length } = pull.current;
+    const touch = findTouch(event, finger);
+    if (touch) onChange(Math.min(1, Math.max(0, (touch.pageY - startY) / length)));
+  };
 
   return (
     <View style={styles.container}>
@@ -35,11 +59,9 @@ export function PowerBar({ power, disabled, onChange, onRelease }: PowerBarProps
         accessibilityValue={{ min: 0, max: 100, now: Math.round(power * 100) }}
         onLayout={(event: LayoutChangeEvent) => setTrackHeight(event.nativeEvent.layout.height)}
         onStartShouldSetResponder={() => !disabled}
-        onResponderGrant={(event) => {
-          startY.current = event.nativeEvent.pageY;
-          onChange(0);
-        }}
-        onResponderMove={(event) => onChange(powerAt(event))}
+        onResponderTerminationRequest={() => false}
+        onResponderGrant={startPull}
+        onResponderMove={movePull}
         onResponderRelease={() => (power >= MIN_SHOT_POWER ? onRelease() : onChange(0))}
         style={[
           styles.track,
@@ -48,6 +70,7 @@ export function PowerBar({ power, disabled, onChange, onRelease }: PowerBarProps
         ]}
       >
         <View
+          pointerEvents="none"
           style={[
             styles.fill,
             {
