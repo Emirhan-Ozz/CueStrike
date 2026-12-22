@@ -98,7 +98,6 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
   const repositories = useRepositories();
   const { aimAssist } = useSettings().settings;
   const [area, setArea] = useState({ width: 0, height: 0 });
-  // A shared value, not state: aiming redraws only the aim layer, on the UI thread.
   const aim = useSharedValue<Vec2>(vec(1, 0));
   const [power, setPower] = useState(0);
   const pull = useSharedValue(0);
@@ -230,7 +229,6 @@ function Match({ players, cpuLevel }: { players: MatchPlayers; cpuLevel: number 
 
   usePreventRemove(!isOver && !leaving, openPause);
 
-  // "Main menu" always goes back to the home screen, past the setup screen that opened the match.
   useEffect(() => {
     if (leaving) router.dismissTo('/');
   }, [leaving]);

@@ -29,7 +29,6 @@ function distanceToTableEdge(start: Vec2, direction: Vec2, limit: number) {
   let free = 0;
   let blocked = MARCH_STEP;
 
-  // Far from the cushions the clearance allows long safe jumps; close to them it steps as before.
   for (;;) {
     blocked = free + Math.max(tableClearance(pointAt(free)), MARCH_STEP);
     if (blocked >= limit) return limit;
@@ -45,7 +44,6 @@ function distanceToTableEdge(start: Vec2, direction: Vec2, limit: number) {
   return free;
 }
 
-// Also runs on the UI thread, so the aim line follows the finger without a React render.
 export function predictShot(balls: Ball[], aim: Vec2): ShotPrediction | null {
   'worklet';
   const cueBall = balls.find((ball) => ball.number === CUE_BALL && !ball.pocketed);

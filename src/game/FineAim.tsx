@@ -10,7 +10,6 @@ type FineAimProps = { disabled: boolean; onTurn: (angle: number) => void };
 
 const WIDTH = 76;
 const DEGREE = Math.PI / 180;
-// Sliding a finger 10 points turns the aim one degree; a tap on either end turns it a quarter.
 const SLIDE_ANGLE_PER_POINT = 0.1 * DEGREE;
 const TAP_ANGLE = 0.25 * DEGREE;
 const TAP_SLOP = 4;

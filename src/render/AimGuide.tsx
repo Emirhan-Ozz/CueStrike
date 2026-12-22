@@ -20,7 +20,6 @@ const TARGET_LINE_LENGTH = 0.3;
 const CUE_LINE_LENGTH = 0.18;
 const GUIDE_COLOR = 'rgba(255, 255, 255, 0.85)';
 
-// Everything here follows the prediction shared value on the UI thread.
 export function AimGuide({ layout, balls, cueBall, prediction, showPaths }: AimGuideProps) {
   const { scale: pixels } = layout;
   const radius = BALL_RADIUS * pixels;

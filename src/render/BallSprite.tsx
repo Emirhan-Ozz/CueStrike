@@ -33,8 +33,6 @@ const STRIPE_HALF_HEIGHT = 0.55;
 const SPOT_RADIUS = 0.48;
 const SINK_SHRINK = 0.6;
 
-// Draws the ball as a sphere seen from above. Each pixel's surface point is turned back into
-// the ball's own axes: a stripe is the band around its y axis, the number spots sit on its z axis.
 const ballEffect = Skia.RuntimeEffect.Make(`
 uniform float3 axisX;
 uniform float3 axisY;
@@ -50,7 +48,6 @@ half4 main(float2 position) {
   float depth = sqrt(max(0.0, 1.0 - dot(point, point)));
   float3 normal = float3(point, -depth);
   float3 body = float3(dot(normal, axisX), dot(normal, axisY), dot(normal, axisZ));
-  // How fast a body coordinate changes per screen point, to soften each edge by about one point.
   float2 slope = point / max(depth, 0.05);
   float edgeY = 0.6 * length(axisY.xy + axisY.z * slope) / radius;
   float edgeZ = 0.6 * length(axisZ.xy + axisZ.z * slope) / radius;
@@ -67,8 +64,6 @@ half4 main(float2 position) {
 }
 `)!;
 
-// The 2x2 map from the flat label to the screen, written as rotate · scale · rotate
-// (the closed form of the 2x2 singular value decomposition), so Skia can take it as a transform.
 function labelTransform(frame: BallFrame, side: 1 | -1, radius: number): Transforms3d {
   'worklet';
   const o = frame.orientation;

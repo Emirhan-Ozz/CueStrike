@@ -1,7 +1,5 @@
 import type { AngularVelocity } from '@/physics/ball';
 
-// The ball's three body axes in screen space, one after another: [x axis, y axis, z axis].
-// Screen space: x right, y down, z into the table (the viewer looks along +z).
 export type Orientation = number[];
 
 export const identityOrientation = (): Orientation => [1, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -37,8 +35,6 @@ function normalizeAxes(o: Orientation) {
   o[8] = o[0] * o[4] - o[1] * o[3];
 }
 
-// The physics keeps spin with z pointing up out of the table; the screen's z points into it,
-// so the x and y parts change sign.
 export function turnBall(o: Orientation, spin: AngularVelocity, dt: number) {
   const axis = [-spin.x, -spin.y, spin.z];
   const speed = Math.hypot(axis[0], axis[1], axis[2]);

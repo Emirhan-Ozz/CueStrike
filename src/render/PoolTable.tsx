@@ -36,8 +36,6 @@ type TableSceneProps = {
   highlightKitchen: boolean;
 };
 
-// The cloth and the balls. Kept apart from the aim drawing so that turning the cue does not make
-// Skia record the whole table again.
 const TableScene = memo(function TableScene({
   layout,
   colors,
@@ -84,8 +82,6 @@ type AimLayerProps = {
   showPaths: boolean;
 };
 
-// The aim line and the cue follow the aim shared value on the UI thread: moving a finger over the
-// table changes no React state.
 function AimLayer({ layout, balls, cueBall, aim, pull, showPaths }: AimLayerProps) {
   const prediction = useDerivedValue(() => predictShot(balls, aim.get()));
 

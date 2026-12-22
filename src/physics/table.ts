@@ -64,8 +64,6 @@ export const HEAD_STRING_X = TABLE_LENGTH / 4;
 export const HEAD_SPOT = vec(HEAD_STRING_X, TABLE_WIDTH / 2);
 export const FOOT_SPOT = vec((TABLE_LENGTH * 3) / 4, TABLE_WIDTH / 2);
 
-// How far a ball centred at this point can move in any direction before it touches a cushion or
-// drops into a pocket; below zero, it already does.
 export function tableClearance(point: Vec2) {
   'worklet';
   let clearance = Infinity;

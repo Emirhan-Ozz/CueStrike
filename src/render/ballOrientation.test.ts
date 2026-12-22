@@ -17,7 +17,6 @@ describe('turnBall', () => {
     const quarterTurnSeconds = (Math.PI / 2) * BALL_RADIUS;
     for (let i = 0; i < 100; i++)
       turnBall(orientation, rollingSpin(1, 0), quarterTurnSeconds / 100);
-    // The number that faced the viewer (body -z) now faces the direction of travel (+x).
     expectAxes(orientation, [0, 0, 1, 0, 1, 0, -1, 0, 0]);
   });
 

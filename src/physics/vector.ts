@@ -1,5 +1,3 @@
-// The 'worklet' lines let these helpers also run on the UI thread, where the aim line is drawn.
-
 export type Vec2 = { x: number; y: number };
 
 export function vec(x: number, y: number): Vec2 {

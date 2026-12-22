@@ -136,8 +136,6 @@ export default function MenuScreen() {
 }
 
 const styles = StyleSheet.create({
-  // The menu background has a neon line across its middle: the brand sits above it, the
-  // buttons below it.
   content: { flex: 1, alignItems: 'center', paddingHorizontal: 32 },
   half: { flex: 1, width: '100%', alignItems: 'center' },
   brand: { justifyContent: 'flex-end', paddingBottom: 26 },
