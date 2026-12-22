@@ -257,14 +257,15 @@ Fizik motorunu ekrana bağlayan React hook'u.
 ### `PowerBar.tsx`, `SpinPicker.tsx`, `FineAim.tsx`, `aimGesture.ts`
 
 - **Güç çubuğu:**
-  - Parmağın aşağı çekildiği mesafe çubuğun yüksekliğine bölünüp 0–1 arası güce çevriliyor.
+  - Parmağın aşağı çekildiği mesafe, tam güç için gereken çekme mesafesine bölünüp 0–1 arası güce çevriliyor. Bu mesafe sabit değil, parmağın çubuğa dokunduğu yere göre `pullLength` ile hesaplanıyor; böylece çekmeye çubuğun neresinden başlanırsa başlansın %100'e ulaşılabiliyor.
   - Çubuğun içinde küçük bir isteka var (mavi uç, açık renk gövde, koyu sap); güç arttıkça aşağı kayıyor, yani oyuncu istekayı geri çekiyormuş gibi görüyor. Masadaki isteka da aynı oranda geri çekiliyor.
   - Bırakınca isteka öne gidip vuruyor (bkz. `app/game.tsx`).
   - Güç %3'ün altındaysa vuruş iptal ediliyor; parmağı en üste geri götürüp bırakmak bu yüzden vazgeçmek demek.
 - **Falso seçici:** Dokunulan nokta dairenin merkezine göre −1 ile 1 arasında bir yatay ve dikey değere çevriliyor. Daire dışına taşan dokunuşlar dairenin kenarına çekiliyor.
 - **İnce ayar:** Parmakla masaya dokunarak tam açıyı tutturmak zor; bu ped nişanı az az çeviriyor. Parmak sağa ya da sola kaydıkça her nokta için 0,1° (10 noktada 1°) dönüyor; 4 noktadan az kayan bir dokunuş ise pedin hangi yarısına dokunulduysa o yöne 0,25° çeviriyor. Ekran okuyucuyla da artırılıp azaltılabiliyor.
-- **`aimGesture.ts`:** Masadaki parmak hareketini nişana çeviren iki saf fonksiyon:
-  - `dragTurn`: Parmak beyaz topun çevresinde bir kadranı tutuyormuş gibi davranılıyor. Parmağın bir önceki noktasından beyaz topa olan kol `a`, parmağın hareketi `d` ise dönüş açısı yaklaşık `(a × d) / |a|²` (iki boyutlu çapraz çarpım). Parmak topun etrafında 10° dönerse isteka da 10° dönüyor; parmak topa doğru ya da toptan uzağa giderse dönmüyor. Topa çok yakınken bu oran çok büyüyeceği için yarıçap en az 120 piksel sayılıyor (`|a| · max(|a|, en küçük yarıçap)` ile bölünüyor).
+- **`aimGesture.ts`:** Parmak hareketini nişana ve güce çeviren üç saf fonksiyon:
+  - `turnAround`: Parmak beyaz topun çevresinde bir kadranı tutuyormuş gibi davranılıyor. Sürüklemenin başladığı noktadan ve parmağın şimdiki yerinden beyaz topa olan iki kol arasındaki açı `atan2(a × b, a · b)` ile tam olarak bulunuyor. Parmak topun etrafında 10° dönerse isteka da, topa uzaklığı ne olursa olsun, 10° dönüyor; parmak topa doğru ya da toptan uzağa giderse dönmüyor.
+  - `pullLength`: Tam güç için gereken çekme mesafesi. Dokunulan yerden çubuğun dibine kadar olan mesafe, ama en az 120 piksel (çok kısa mesafede güç ayarlanamaz) ve en çok ekranın altına kalan yer kadar.
   - `tapTarget`: Hareketsiz bir dokunuşun hedefi. Parmağın altında (24 piksel ya da 1,5 top yarıçapı içinde) bir top varsa o topun merkezi, yoksa dokunulan nokta. Beyaz topun üstüne dokunmanın belli bir yönü olmadığı için yok sayılıyor.
 
 ## 6. Çizim: `src/render`
@@ -317,7 +318,9 @@ Oyun ekranı. Önemli parçaları:
 - **Düzen:** Masa ortada, mümkün olan en büyük boyutta. Sol sütunda duraklat düğmesi, iki oyuncu paneli ve en altta falso seçici; sağ sütunda güç çubuğu ve en altta ince ayar pedi var.
 - **Dokunma:** React Native'in responder sistemi kullanılıyor. Dokunuşun başında karar veriliyor:
   - Top eldeyse ve parmak beyaz topun yakınındaysa, parmak beyaz topu taşıyor.
-  - Değilse nişan alınıyor. İlk sürümde isteka parmağın olduğu noktaya dönüyordu; S10+ denemesinde parmak beyaz topa ya da hedefe yakınken bu çok rahatsız ediciydi: parmak topu kapatıyor, topa çok yakın noktalarda küçük bir kayma istekayı büyük açılarla savuruyordu. Piyasadaki bilardo oyunlarında (örneğin Miniclip'in 8 Ball Pool'u) masanın herhangi bir yerinde parmağı sürüklemek istekayı göreli olarak döndürüyor, güç ayrı bir çubukla veriliyor. Şimdi aynısı yapılıyor: parmak 8 pikselden fazla kayınca `dragTurn` ile nişan, parmağın beyaz topun çevresinde döndüğü açı kadar çevriliyor; parmak kaymadan kalkarsa `tapTarget` ile dokunulan topa nişan alınıyor.
+  - Değilse nişan alınıyor. İlk sürümde isteka parmağın olduğu noktaya dönüyordu; S10+ denemesinde parmak beyaz topa ya da hedefe yakınken bu çok rahatsız ediciydi: parmak topu kapatıyor, topa çok yakın noktalarda küçük bir kayma istekayı büyük açılarla savuruyordu. Piyasadaki bilardo oyunlarında (örneğin Miniclip'in 8 Ball Pool'u) masanın herhangi bir yerinde parmağı sürüklemek istekayı göreli olarak döndürüyor, güç ayrı bir çubukla veriliyor. Şimdi aynısı yapılıyor: parmak 8 pikselden fazla kayınca `turnAround` ile nişan, parmağın beyaz topun çevresinde döndüğü açı kadar çevriliyor; parmak kaymadan 250 ms içinde kalkarsa `tapTarget` ile dokunulan topa nişan alınıyor. Daha uzun süren hareketsiz dokunuş nişanı bozmuyor.
+  - **Tutuş (`grip`):** Sürükleme başlarken parmağın yeri ve o andaki nişan bir kez kaydediliyor; her harekette nişan bu iki değerden baştan hesaplanıyor. Önceden her küçük hareketin açısı bir öncekine ekleniyordu ve topa 120 pikselden yakınken bilerek küçültülüyordu; bu yüzden parmak topun yakınından geçince isteka parmaktan kopuyor, parmak başladığı yere dönse bile nişan 70° kadar sapmış kalıyordu. Şimdi parmağın aynı yeri aynı sürüklemede hep aynı nişanı veriyor. Topun tam üstünde açının anlamı olmadığı için 24 pikselden yakınken nişan bekliyor.
+  - **Tek parmak:** `game/touch.ts` içindeki `findTouch` olayın içinden sürüklemeyi başlatan parmağı numarasıyla buluyor; ekrana değen ikinci bir parmak ya da avuç nişanı ve gücü etkilemiyor.
 - **İsteka ile vuruş:** Güç çubuğu bırakılınca vuruş hemen yapılmıyor. `pull` shared value'su `withTiming` ile 120 ms içinde, hızlanarak (`Easing.in(Easing.quad)`) istekanın topa değdiği değere iniyor; bu süre dolunca `shoot` çağrılıyor. Animasyon UI thread'inde, zamanlayıcı JS tarafında. Vuruş sürerken (`striking`) nişan ve güç kapalı. Bilgisayar da aynı `strike` fonksiyonuyla vuruyor; nişan alırken isteka geri çekiliyor, sonra öne gidiyor.
 - **Nişan bir shared value:** `aim` React state'i değil, `useSharedValue`. Parmak, ince ayar ve bilgisayar nişanı `aim.set(...)` ile değiştiriyor; vuruş anında `aim.get()` okunuyor. Nişan değişince React hiçbir bileşeni yeniden çizmiyor, sadece üstteki Skia tuvali UI thread'inde güncelleniyor.
 - **Geri tuşu:** `usePreventRemove` telefonun geri tuşunu ve geri kaydırmayı yakalıyor. Maç sürerken ekrandan çıkmak yerine duraklat menüsü açılıyor.
@@ -535,7 +538,7 @@ Testler Jest ile, `npm test` komutuyla çalışıyor. 19 dosyada 120 test var.
   - atış yoksa güvenli oyun;
   - 60 rastgele masada seviye 10'un seviye 1'den daha çok top sokup daha az faul yapması.
 - **Şifre** (`account/password.test.ts`): doğru şifrenin kabulü, yanlış şifrenin ve farklı tuzun reddi.
-- **Nişan hareketi** (`game/aimGesture.test.ts`): parmak beyaz topun çevresinde 0,01 radyan dönünce nişanın da 0,01 radyan dönmesi; ters yöne negatif açı, topa doğru harekette dönüş olmaması; topa çok yakınken dönüşün en küçük yarıçapla sınırlanması; dokunulan topa nişan alınması, beyaz topa dokunmanın ve cebe girmiş topların yok sayılması.
+- **Nişan hareketi** (`game/aimGesture.test.ts`): parmak beyaz topun çevresinde yakından ya da uzaktan 1,2 radyan dönünce nişanın da 1,2 radyan dönmesi; ters yöne negatif açı, topa doğru harekette dönüş olmaması; başladığı yere dönen parmağın nişanı da geri getirmesi; güç çubuğunda her başlangıç noktasından %100'e ulaşılabilmesi; dokunulan topa nişan alınması, beyaz topa dokunmanın ve cebe girmiş topların yok sayılması.
 - **Topların dönüşü** (`render/ballOrientation.test.ts`): sağa çeyrek tur yuvarlanan topta öne bakan numaranın gidiş yönüne dönmesi; bir çevre boyu yuvarlanınca tam tur; 5000 adım sonra eksenlerin hâlâ birim uzunlukta ve dik olması; duran topun dönmemesi.
 - **Diğerleri:** başarım kuralları, maç kaydı ve başarım açma, ses seçimi, ayarların okunması, çeviri, biçimlendirme, raf dizilimi.
 
@@ -672,7 +675,7 @@ Her seviyenin ayrı tablosu var. Bir hesabın o seviyedeki en hızlı galibiyeti
 Veritabanının sürümü `PRAGMA user_version` içinde. Yeni bir migration eklenince sadece eksik olanlar sırayla çalışıyor; mevcut veri korunuyor.
 
 **Nişan neden parmağın olduğu yere dönmüyor?**
-İlk sürümde dönüyordu, ama telefonda parmak beyaz topu ve hedefi kapatıyordu; topa yakın dokunuşlarda küçük bir kayma istekayı büyük açılarla savuruyordu. Piyasadaki bilardo oyunlarındaki gibi parmak artık masanın herhangi bir yerinde sürüklenince isteka beyaz topun çevresinde parmakla aynı açıda dönüyor (`dragTurn`); bir topa dokunmak doğrudan o topa nişan aldırıyor. Güç çubuğu bırakılınca isteka 120 ms içinde öne gidip topa değiyor, vuruş ondan sonra başlıyor.
+İlk sürümde dönüyordu, ama telefonda parmak beyaz topu ve hedefi kapatıyordu; topa yakın dokunuşlarda küçük bir kayma istekayı büyük açılarla savuruyordu. Piyasadaki bilardo oyunlarındaki gibi parmak artık masanın herhangi bir yerinde sürüklenince isteka beyaz topun çevresinde parmakla aynı açıda dönüyor (`turnAround`); bir topa dokunmak doğrudan o topa nişan aldırıyor. Güç çubuğu bırakılınca isteka 120 ms içinde öne gidip topa değiyor, vuruş ondan sonra başlıyor.
 
 **Tema maç sırasında nasıl değişiyor?**
 Tema bir ayar; duraklat menüsündeki seçici `updateSetting` ile ayarı değiştiriyor. Bütün bileşenler renkleri `useTheme()` ile okuduğu için masa, paneller ve düğmeler hemen yeni renklere geçiyor; maçın durumu etkilenmiyor.

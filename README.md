@@ -46,7 +46,7 @@ MBP221 Mobil Uygulama Geliştirme dersi final projesi · Emirhan Öz (2025242522
 
 - **Gerçekçi fizik:** kayma ve yuvarlanma sürtünmesi, üst, alt ve yan falso, top-top ve bant çarpışmaları, cepler. Fizik sabit zaman adımıyla ilerlediği için aynı vuruş her cihazda aynı sonucu veriyor.
 - **8 top kuralları:** açık masa, grup atama, 4 faul türü (beyaz cebe, temas yok, yanlış top, bant yok), top elde, 8 numarayla kazanma ve kaybetme. Kurallar WPA kurallarını temel alıyor.
-- **Nişan, isteka ve ince ayar:** parmak masanın herhangi bir yerinde sürüklenince isteka beyaz topun çevresinde parmakla birlikte dönüyor; parmağın topun üstünde durması gerekmiyor, bir topa dokunmak istekayı doğrudan o topa çeviriyor. Güç, sağdaki isteka biçimli çubuk aşağı çekilerek veriliyor; bırakınca masadaki isteka öne gidip beyaz topa vuruyor, bilgisayar da aynı şekilde vuruyor. Sağ alttaki ince ayar pedi açıyı az az çeviriyor: parmağı 10 nokta kaydırmak 1°, pedin bir kenarına dokunmak 0,25°.
+- **Nişan, isteka ve ince ayar:** parmak masanın herhangi bir yerinde sürüklenince isteka beyaz topun çevresinde parmakla birlikte dönüyor; parmağın topun üstünde durması gerekmiyor, bir topa dokunmak istekayı doğrudan o topa çeviriyor. Güç, sağdaki isteka biçimli çubuk aşağı çekilerek veriliyor; çekmeye çubuğun neresinden başlanırsa başlansın %100'e ulaşılıyor; bırakınca masadaki isteka öne gidip beyaz topa vuruyor, bilgisayar da aynı şekilde vuruyor. Sağ alttaki ince ayar pedi açıyı az az çeviriyor: parmağı 10 nokta kaydırmak 1°, pedin bir kenarına dokunmak 0,25°.
 - **Nişan yardımı:** hayalet top ile hedef topun ve beyaz topun gideceği yön.
 - **Hesaplar:** kullanıcı adı ve şifreyle kayıt olma, giriş ve çıkış. Hesaplar yalnızca telefonda tutuluyor; şifre düz metin olarak değil, rastgele bir tuzla PBKDF2-SHA256 ile karılmış (hash) olarak saklanıyor.
 - **Bilgisayar rakibi (seviye 1–10):** bilgisayar her vuruşta tüm cepler için hayalet top atışlarını hesaplıyor; kesme açısına, mesafeye, cebe giriş açısına, aradaki toplara ve beyazın cebe düşme riskine göre puanlayıp birini seçiyor. Seviye düştükçe nişan ve güç hatası artıyor, en iyi atışı seçme olasılığı azalıyor. Top eldeyken beyazı en iyi atışa göre yerleştiriyor, atış yoksa güvenli oynuyor.
@@ -296,7 +296,7 @@ Liderlik tablosu ve profil istatistikleri `GROUP BY`, `SUM`, `AVG`, `COUNT` ile;
 - **Hesaplar:** şifre hash'inin doğrulanması, yanlış şifrenin ve farklı tuzun reddedilmesi.
 - **Veritabanı:** repository'ler, hesaplar, seviye seviye bilgisayar liderlik tablosu, liderlik sorgusu, galibiyet serisi, transaction'ın hata durumunda geri alınması. Bu testler gerçek SQLite üzerinde, Node'un `node:sqlite` modülüyle çalışıyor.
 - **Topların dönüşü:** sağa yuvarlanan topun üstündeki numaranın öne dönmesi, bir çevre boyu yuvarlanınca tam tur atması, eksenlerin binlerce adımdan sonra da birim uzunlukta ve birbirine dik kalması.
-- **Nişan hareketi:** parmağın beyaz topun çevresinde döndüğü açı kadar istekanın dönmesi, topa yakınken dönüşün sınırlanması, dokunulan topa nişan alınması.
+- **Nişan hareketi:** parmağın beyaz topun çevresinde döndüğü açı kadar istekanın dönmesi, başladığı yere dönen parmağın nişanı da geri getirmesi, güç çubuğunun her yerinden tam güce ulaşılması, dokunulan topa nişan alınması.
 - **Diğer:** başarım kuralları, maç kaydı, ses seçimi, ayarlar, çeviri ve biçimlendirme.
 
 ```powershell
