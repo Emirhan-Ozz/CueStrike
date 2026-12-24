@@ -11,6 +11,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.emirhanoz.cuestrike",
       "adaptiveIcon": {
         "backgroundColor": "#0a0a14",
         "foregroundImage": "./assets/android-icon-foreground.png",
